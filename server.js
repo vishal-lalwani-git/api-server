@@ -1,34 +1,35 @@
+// server.js
 const express = require("express");
-const fs = require("fs").promises;   // switched to async API
 const app = express();
 
+// Middleware to parse JSON
 app.use(express.json());
 
-app.get("/users", async (req, res) => {
-    try {
-        const data = await fs.readFile("./users.json", "utf-8");
-        const users = JSON.parse(data);
-        res.send({ users });
-    } catch (err) {
-        console.error("Failed to load users:", err);
-        res.status(500).send({ error: "Unable to load users." });
-    }
+// New health check endpoint
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        status: "ok",
+        timestamp: new Date().toISOString(),
+        message: "API Server is running smoothly!"
+    });
 });
 
-app.post("/user", async (req, res) => {
-    try {
-        const body = req.body;
-        const data = await fs.readFile("./users.json", "utf-8");
-        const users = JSON.parse(data);
-
-        users.push(body);
-        await fs.writeFile("./users.json", JSON.stringify(users));
-
-        res.send("User added!");
-    } catch (err) {
-        console.error("Failed to save user:", err);
-        res.status(500).send({ error: "Unable to save user." });
-    }
+// Existing endpoint updated
+app.get("/", (req, res) => {
+    res.send("Hello! This is the updated API server.");
 });
 
-app.listen(3000, () => console.log("Server running on 3000"));
+// Example POST endpoint
+app.post("/echo", (req, res) => {
+    const data = req.body;
+    res.json({
+        received: data,
+        info: "This is the new echo endpoint response."
+    });
+});
+
+// Start the server
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
