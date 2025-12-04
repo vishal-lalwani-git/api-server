@@ -6,7 +6,8 @@ const app = express();
 // Middleware to parse JSON
 app.use(express.json());
 
-// New health check endpoint
+// Added small comment
+// Health endpoint for basic uptime check
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "ok",
@@ -15,34 +16,22 @@ app.get("/health", (req, res) => {
     });
 });
 
-// New version endpoint
-app.get("/version", (req, res) => {
-    res.json({
-        app: "api-server",
-        version: "1.1.0",
-        updated: new Date().toISOString()
-    });
-});
-
-// Updated root endpoint
+// Existing endpoint updated slightly
 app.get("/", (req, res) => {
     res.send({
-        message: "Welcome to the API server!",
-        hint: "Try /health or /version"
+        message: "Welcome to the API server!", // tiny wording change
+        status: "active"                       // small new field
     });
 });
 
-// Updated POST endpoint
+// Example POST endpoint
 app.post("/echo", (req, res) => {
     const data = req.body;
-    const source = req.query.source || "unknown"; // new query param
 
-    // Intentional small issue: no validation on req.body
     res.json({
         received: data,
-        info: "Updated echo endpoint response.",
-        source: source,
-        timestamp: Date.now()
+        info: "Echo response",
+        echoedAt: new Date().toISOString()  // tiny change: new field
     });
 });
 
