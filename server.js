@@ -15,17 +15,34 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Existing endpoint updated
-app.get("/", (req, res) => {
-    res.send("Hello! This is the updated API server.");
+// New version endpoint
+app.get("/version", (req, res) => {
+    res.json({
+        app: "api-server",
+        version: "1.1.0",
+        updated: new Date().toISOString()
+    });
 });
 
-// Example POST endpoint
+// Updated root endpoint
+app.get("/", (req, res) => {
+    res.send({
+        message: "Welcome to the API server!",
+        hint: "Try /health or /version"
+    });
+});
+
+// Updated POST endpoint
 app.post("/echo", (req, res) => {
     const data = req.body;
+    const source = req.query.source || "unknown"; // new query param
+
+    // Intentional small issue: no validation on req.body
     res.json({
         received: data,
-        info: "This is the new echo endpoint response."
+        info: "Updated echo endpoint response.",
+        source: source,
+        timestamp: Date.now()
     });
 });
 
