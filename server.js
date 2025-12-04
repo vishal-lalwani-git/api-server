@@ -6,21 +6,37 @@ const app = express();
 // Middleware to parse JSON
 app.use(express.json());
 
-// Added small comment
+// NEW: simple request logger middleware
+app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+    next();
+});
+
 // Health endpoint for basic uptime check
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "ok",
         timestamp: new Date().toISOString(),
-        message: "API Server is running smoothly!"
+        message: "API Server is healthy!"
     });
 });
 
 // Existing endpoint updated slightly
 app.get("/", (req, res) => {
     res.send({
-        message: "Welcome to the API server!", // tiny wording change
-        status: "active"                       // small new field
+        message: "Welcome to the updated API server!",
+        status: "active",
+        note: "Minor improvements added" // NEW small field
+    });
+});
+
+// NEW: Info endpoint with server data
+app.get("/info", (req, res) => {
+    res.json({
+        name: "Sample API Server",
+        version: "1.1.0",
+        environment: process.env.NODE_ENV || "development",
+        timestamp: new Date().toISOString()
     });
 });
 
@@ -28,11 +44,17 @@ app.get("/", (req, res) => {
 app.post("/echo", (req, res) => {
     const data = req.body;
 
-    res.json({
-        received: data,
-        info: "Echo response",
-        echoedAt: new Date().toISOString()  // tiny change: new field
-    });
+    // NEW: Optional artificial delay (for testing)
+    const delay = req.query.delay ? parseInt(req.query.delay) : 0;
+
+    setTimeout(() => {
+        res.json({
+            received: data,
+            info: "Echo response",
+            echoedAt: new Date().toISOString(),
+            delayUsed: delay // NEW field
+        });
+    }, delay);
 });
 
 // Start the server
