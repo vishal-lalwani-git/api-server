@@ -1,3 +1,4 @@
+// This code is created to connect to the server
 // server.js
 const express = require("express");
 const app = express();
