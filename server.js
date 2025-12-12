@@ -1,18 +1,27 @@
-// This code is created to connect to the server
 // server.js
+// Simple Express API server with improvements
+
 const express = require("express");
 const app = express();
 
-// Middleware to parse JSON
+// ---------------------------------------------
+// Middleware
+// ---------------------------------------------
+
+// JSON parser
 app.use(express.json());
 
-// NEW: simple request logger middleware
+// Request logger (safe + consistent)
 app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
     next();
 });
 
-// Health endpoint for basic uptime check
+// ---------------------------------------------
+// Routes
+// ---------------------------------------------
+
+// Health check route
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "ok",
@@ -21,16 +30,16 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Existing endpoint updated slightly
+// Home route
 app.get("/", (req, res) => {
-    res.send({
+    res.json({
         message: "Welcome to the updated API server!",
         status: "active",
-        note: "Minor improvements added" // NEW small field
+        note: "Minor improvements added"
     });
 });
 
-// NEW: Info endpoint with server data
+// Server info route
 app.get("/info", (req, res) => {
     res.json({
         name: "Sample API Server",
@@ -40,25 +49,43 @@ app.get("/info", (req, res) => {
     });
 });
 
-// Example POST endpoint
+// Echo endpoint (POST)
 app.post("/echo", (req, res) => {
     const data = req.body;
 
-    // NEW: Optional artificial delay (for testing)
-    const delay = req.query.delay ? parseInt(req.query.delay) : 0;
+    // Validate delay
+    let delay = 0;
+    if (req.query.delay) {
+        const parsed = parseInt(req.query.delay, 10);
+        delay = isNaN(parsed) ? 0 : Math.max(0, parsed); // avoid negative delay
+    }
 
     setTimeout(() => {
         res.json({
             received: data,
             info: "Echo response",
             echoedAt: new Date().toISOString(),
-            delayUsed: delay // NEW field
+            delayUsed: delay
         });
     }, delay);
 });
 
-// Start the server
+// ---------------------------------------------
+// Error Handling Middleware
+// ---------------------------------------------
+app.use((err, req, res, next) => {
+    console.error("🔥 Server Error:", err);
+    res.status(500).json({
+        error: "Internal Server Error",
+        details: err.message
+    });
+});
+
+// ---------------------------------------------
+// Start Server
+// ---------------------------------------------
+
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`🚀 Server is running on port ${PORT}`);
 });
